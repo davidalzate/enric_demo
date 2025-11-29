@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "core-analysis": {
+      "type": "http",
+      "url": "http://swe-enric-demo-main-92b17636-mcp-core:9840/mcp"
+    },
+    "feature-development": {
+      "type": "http",
+      "url": "http://swe-enric-demo-main-92b17636-mcp-feature:9841/mcp"
+    },
+    "security-deployment": {
+      "type": "http",
+      "url": "http://swe-enric-demo-main-92b17636-mcp-security:9842/mcp"
+    },
+    "architecture-documentation": {
+      "type": "http",
+      "url": "http://swe-enric-demo-main-92b17636-mcp-architecture:9843/mcp"
+    }
+  }
+}
