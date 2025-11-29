@@ -176,14 +176,17 @@ async function main() {
       name: 'Apartamento Moderno Chapinero',
       description: 'Hermoso apartamento con WiFi ultrarrápido, perfecto para nómadas digitales. Ubicado en el corazón de Chapinero, cerca de cafés, restaurantes y espacios de coworking.',
       address: 'Calle 63 #7-45, Chapinero',
+      neighborhood: 'Chapinero',
       cityId: bogota.id,
       ambassadorId: ambassador1.id,
+      verifiedById: ambassador1.id,
       wifiSpeedMbps: 500,
       securityRating: 5,
       maxGuests: 2,
       bedroomCount: 1,
       bathroomCount: 1,
       isApproved: true,
+      lastVerifiedAt: new Date('2025-11-15'),
       photos: {
         create: [
           { url: '/images/properties/prop1-1.jpg', isPrimary: true, order: 0 },
@@ -210,14 +213,17 @@ async function main() {
       name: 'Loft Espacioso El Poblado',
       description: 'Loft moderno en El Poblado con excelente conectividad. Ideal para trabajar y explorar Medellín.',
       address: 'Carrera 43A #10-15, El Poblado',
+      neighborhood: 'El Poblado',
       cityId: medellin.id,
       ambassadorId: ambassador2.id,
+      verifiedById: ambassador2.id,
       wifiSpeedMbps: 300,
       securityRating: 4,
       maxGuests: 3,
       bedroomCount: 2,
       bathroomCount: 2,
       isApproved: true,
+      lastVerifiedAt: new Date('2025-11-10'),
       photos: {
         create: [
           { url: '/images/properties/prop2-1.jpg', isPrimary: true, order: 0 },
@@ -242,14 +248,17 @@ async function main() {
       name: 'Apartamento Vista al Mar',
       description: 'Apartamento con vista al mar Caribe y WiFi confiable. Perfecto para combinar trabajo y playa.',
       address: 'Avenida San Martín #5-120, Bocagrande',
+      neighborhood: 'Bocagrande',
       cityId: cartagena.id,
       ambassadorId: ambassador3.id,
+      verifiedById: ambassador3.id,
       wifiSpeedMbps: 200,
       securityRating: 5,
       maxGuests: 4,
       bedroomCount: 2,
       bathroomCount: 2,
       isApproved: true,
+      lastVerifiedAt: new Date('2025-11-20'),
       photos: {
         create: [
           { url: '/images/properties/prop3-1.jpg', isPrimary: true, order: 0 },
@@ -274,14 +283,17 @@ async function main() {
       name: 'Estudio Compacto Usaquén',
       description: 'Estudio acogedor en Usaquén, con todo lo necesario para trabajar remotamente.',
       address: 'Calle 120 #7-50, Usaquén',
+      neighborhood: 'Usaquén',
       cityId: bogota.id,
       ambassadorId: ambassador1.id,
+      verifiedById: ambassador1.id,
       wifiSpeedMbps: 400,
       securityRating: 4,
       maxGuests: 1,
       bedroomCount: 1,
       bathroomCount: 1,
       isApproved: true,
+      lastVerifiedAt: new Date('2025-11-12'),
       photos: {
         create: [
           { url: '/images/properties/prop4-1.jpg', isPrimary: true, order: 0 },
@@ -304,14 +316,17 @@ async function main() {
       name: 'Casa Completa San Antonio',
       description: 'Casa completa en el histórico barrio San Antonio. Ideal para grupos de nómadas digitales.',
       address: 'Carrera 8 #3-15, San Antonio',
+      neighborhood: 'San Antonio',
       cityId: cali.id,
       ambassadorId: ambassador2.id,
+      verifiedById: ambassador2.id,
       wifiSpeedMbps: 250,
       securityRating: 3,
       maxGuests: 6,
       bedroomCount: 3,
       bathroomCount: 3,
       isApproved: true,
+      lastVerifiedAt: new Date('2025-11-08'),
       photos: {
         create: [
           { url: '/images/properties/prop5-1.jpg', isPrimary: true, order: 0 },
@@ -335,12 +350,36 @@ async function main() {
 
   await prisma.highSeasonDate.createMany({
     data: [
-      { date: new Date('2025-12-24'), description: 'Nochebuena' },
-      { date: new Date('2025-12-25'), description: 'Navidad' },
-      { date: new Date('2025-12-31'), description: 'Nochevieja' },
-      { date: new Date('2026-01-01'), description: 'Año Nuevo' },
-      { date: new Date('2026-06-29'), description: 'San Pedro y San Pablo' },
-      { date: new Date('2026-08-07'), description: 'Batalla de Boyacá' },
+      {
+        cityId: cartagena.id, // Cartagena is especially busy during Christmas
+        startDate: new Date('2025-12-20'),
+        endDate: new Date('2025-12-26'),
+        description: 'Navidad - Cartagena',
+      },
+      {
+        cityId: cartagena.id,
+        startDate: new Date('2025-12-28'),
+        endDate: new Date('2026-01-04'),
+        description: 'Año Nuevo - Cartagena',
+      },
+      {
+        cityId: null, // National holiday - applies to all cities
+        startDate: new Date('2026-06-28'),
+        endDate: new Date('2026-06-30'),
+        description: 'San Pedro y San Pablo',
+      },
+      {
+        cityId: null, // National holiday - applies to all cities
+        startDate: new Date('2026-08-07'),
+        endDate: new Date('2026-08-08'),
+        description: 'Batalla de Boyacá',
+      },
+      {
+        cityId: medellin.id, // Feria de las Flores in Medellín
+        startDate: new Date('2026-08-01'),
+        endDate: new Date('2026-08-10'),
+        description: 'Feria de las Flores - Medellín',
+      },
     ],
   });
 

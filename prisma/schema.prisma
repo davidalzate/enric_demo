@@ -69,7 +69,8 @@ model City {
   createdAt   DateTime @default(now())
 
   // Relations
-  properties Property[]
+  properties      Property[]
+  highSeasonDates HighSeasonDate[]
 
   @@index([slug])
   @@map("cities")
@@ -77,21 +78,24 @@ model City {
 
 // Property model
 model Property {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   name           String
   description    String
   address        String
+  neighborhood   String? // Neighborhood or area within city
   cityId         String
-  ambassadorId   String
+  ambassadorId   String // Property owner/manager
+  verifiedById   String? // Ambassador who last verified (can be different from owner)
   wifiSpeedMbps  Int // Verified Wi-Fi speed
   securityRating Int // 1-5 scale
   maxGuests      Int
   bedroomCount   Int
   bathroomCount  Int
-  isApproved     Boolean  @default(false)
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  isApproved     Boolean   @default(false)
+  isActive       Boolean   @default(true)
+  lastVerifiedAt DateTime? // Last verification timestamp
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   // Relations
   city                  City                   @relation(fields: [cityId], references: [id])
@@ -262,11 +266,17 @@ model ChatMessage {
 // High season date model (blackout dates)
 model HighSeasonDate {
   id          String   @id @default(cuid())
-  date        DateTime @unique
+  cityId      String? // null = applies to all cities in Colombia
+  startDate   DateTime
+  endDate     DateTime
   description String? // e.g., "Navidad", "Año Nuevo"
   createdAt   DateTime @default(now())
 
-  @@index([date])
+  // Relations
+  city City? @relation(fields: [cityId], references: [id])
+
+  @@index([cityId])
+  @@index([startDate, endDate])
   @@map("high_season_dates")
 }
 

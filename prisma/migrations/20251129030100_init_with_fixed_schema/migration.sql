@@ -27,8 +27,10 @@ CREATE TABLE "properties" (
     "name" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "address" TEXT NOT NULL,
+    "neighborhood" TEXT,
     "cityId" TEXT NOT NULL,
     "ambassadorId" TEXT NOT NULL,
+    "verifiedById" TEXT,
     "wifiSpeedMbps" INTEGER NOT NULL,
     "securityRating" INTEGER NOT NULL,
     "maxGuests" INTEGER NOT NULL,
@@ -36,6 +38,7 @@ CREATE TABLE "properties" (
     "bathroomCount" INTEGER NOT NULL,
     "isApproved" BOOLEAN NOT NULL DEFAULT false,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "lastVerifiedAt" DATETIME,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL,
     CONSTRAINT "properties_cityId_fkey" FOREIGN KEY ("cityId") REFERENCES "cities" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -146,9 +149,12 @@ CREATE TABLE "chat_messages" (
 -- CreateTable
 CREATE TABLE "high_season_dates" (
     "id" TEXT NOT NULL PRIMARY KEY,
-    "date" DATETIME NOT NULL,
+    "cityId" TEXT,
+    "startDate" DATETIME NOT NULL,
+    "endDate" DATETIME NOT NULL,
     "description" TEXT,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "high_season_dates_cityId_fkey" FOREIGN KEY ("cityId") REFERENCES "cities" ("id") ON DELETE SET NULL ON UPDATE CASCADE
 );
 
 -- CreateTable
@@ -243,10 +249,10 @@ CREATE INDEX "chat_messages_senderId_receiverId_idx" ON "chat_messages"("senderI
 CREATE INDEX "chat_messages_createdAt_idx" ON "chat_messages"("createdAt");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "high_season_dates_date_key" ON "high_season_dates"("date");
+CREATE INDEX "high_season_dates_cityId_idx" ON "high_season_dates"("cityId");
 
 -- CreateIndex
-CREATE INDEX "high_season_dates_date_idx" ON "high_season_dates"("date");
+CREATE INDEX "high_season_dates_startDate_endDate_idx" ON "high_season_dates"("startDate", "endDate");
 
 -- CreateIndex
 CREATE INDEX "ambassador_assignments_ambassadorId_idx" ON "ambassador_assignments"("ambassadorId");
