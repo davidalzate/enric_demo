@@ -1,0 +1,288 @@
+// Prisma Schema for True Blueprint Beds (BDD)
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User roles enum
+enum UserRole {
+  GUEST
+  AMBASSADOR
+  ADMIN
+}
+
+// Booking status enum
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+// Payment status enum
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+// User model
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  phone     String?
+  role      UserRole @default(GUEST)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  nightBalance          UserNightBalance?
+  bookingsAsGuest       Booking[]              @relation("GuestBookings")
+  properties            Property[]             @relation("AmbassadorProperties")
+  ambassadorAssignments AmbassadorAssignment[]
+  sentMessages          ChatMessage[]          @relation("SentMessages")
+  receivedMessages      ChatMessage[]          @relation("ReceivedMessages")
+  reviews               Review[]
+  nightPurchases        NightPurchase[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+// City model
+model City {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+
+  // Relations
+  properties Property[]
+
+  @@index([slug])
+  @@map("cities")
+}
+
+// Property model
+model Property {
+  id             String   @id @default(cuid())
+  name           String
+  description    String
+  address        String
+  cityId         String
+  ambassadorId   String
+  wifiSpeedMbps  Int // Verified Wi-Fi speed
+  securityRating Int // 1-5 scale
+  maxGuests      Int
+  bedroomCount   Int
+  bathroomCount  Int
+  isApproved     Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  city                  City                   @relation(fields: [cityId], references: [id])
+  ambassador            User                   @relation("AmbassadorProperties", fields: [ambassadorId], references: [id])
+  photos                PropertyPhoto[]
+  amenities             PropertyAmenity[]
+  bookings              Booking[]
+  reviews               Review[]
+  ambassadorAssignments AmbassadorAssignment[]
+
+  @@index([cityId])
+  @@index([ambassadorId])
+  @@index([isApproved, isActive])
+  @@index([wifiSpeedMbps])
+  @@index([securityRating])
+  @@map("properties")
+}
+
+// Property photo model
+model PropertyPhoto {
+  id         String   @id @default(cuid())
+  propertyId String
+  url        String
+  isPrimary  Boolean  @default(false)
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  // Relations
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("property_photos")
+}
+
+// Property amenity model
+model PropertyAmenity {
+  id         String  @id @default(cuid())
+  propertyId String
+  name       String // e.g., "Wi-Fi", "Cocina", "Aire acondicionado"
+  category   String? // e.g., "Básico", "Entretenimiento", "Seguridad"
+
+  // Relations
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("property_amenities")
+}
+
+// Night package model
+model NightPackage {
+  id              String   @id @default(cuid())
+  name            String // e.g., "Paquete 10 Noches"
+  nights          Int // Number of night credits
+  priceUSD        Decimal
+  discountPercent Int      @default(0) // e.g., 10 for 10% discount
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  purchases NightPurchase[]
+
+  @@index([isActive])
+  @@map("night_packages")
+}
+
+// User night balance model
+model UserNightBalance {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  balance        Int      @default(0) // Available night credits
+  totalPurchased Int      @default(0) // Total ever purchased
+  totalUsed      Int      @default(0) // Total ever used
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_night_balances")
+}
+
+// Night purchase model
+model NightPurchase {
+  id              String        @id @default(cuid())
+  userId          String
+  packageId       String
+  nightsAdded     Int
+  amountPaidUSD   Decimal
+  paymentStatus   PaymentStatus @default(PENDING)
+  stripePaymentId String? // For real Stripe integration
+  createdAt       DateTime      @default(now())
+
+  // Relations
+  user    User         @relation(fields: [userId], references: [id])
+  package NightPackage @relation(fields: [packageId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("night_purchases")
+}
+
+// Booking model
+model Booking {
+  id           String        @id @default(cuid())
+  guestId      String
+  propertyId   String
+  checkInDate  DateTime
+  checkOutDate DateTime
+  nightsCount  Int
+  creditsUsed  Int // Same as nightsCount (1 credit per night)
+  status       BookingStatus @default(PENDING)
+  guestNotes   String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  // Relations
+  guest    User     @relation("GuestBookings", fields: [guestId], references: [id])
+  property Property @relation(fields: [propertyId], references: [id])
+  review   Review?
+
+  @@index([guestId])
+  @@index([propertyId])
+  @@index([status])
+  @@index([checkInDate, checkOutDate])
+  @@map("bookings")
+}
+
+// Review model
+model Review {
+  id         String   @id @default(cuid())
+  bookingId  String   @unique
+  guestId    String
+  propertyId String
+  rating     Int // 1-5
+  comment    String
+  createdAt  DateTime @default(now())
+
+  // Relations
+  booking  Booking  @relation(fields: [bookingId], references: [id])
+  guest    User     @relation(fields: [guestId], references: [id])
+  property Property @relation(fields: [propertyId], references: [id])
+
+  @@index([propertyId])
+  @@index([rating])
+  @@map("reviews")
+}
+
+// Chat message model
+model ChatMessage {
+  id         String   @id @default(cuid())
+  senderId   String
+  receiverId String
+  propertyId String? // Optional: context of conversation
+  message    String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  // Relations
+  sender   User @relation("SentMessages", fields: [senderId], references: [id])
+  receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id])
+
+  @@index([senderId, receiverId])
+  @@index([createdAt])
+  @@map("chat_messages")
+}
+
+// High season date model (blackout dates)
+model HighSeasonDate {
+  id          String   @id @default(cuid())
+  date        DateTime @unique
+  description String? // e.g., "Navidad", "Año Nuevo"
+  createdAt   DateTime @default(now())
+
+  @@index([date])
+  @@map("high_season_dates")
+}
+
+// Ambassador assignment model
+model AmbassadorAssignment {
+  id           String   @id @default(cuid())
+  ambassadorId String
+  propertyId   String
+  assignedAt   DateTime @default(now())
+
+  // Relations
+  ambassador User     @relation(fields: [ambassadorId], references: [id])
+  property   Property @relation(fields: [propertyId], references: [id])
+
+  @@unique([ambassadorId, propertyId])
+  @@index([ambassadorId])
+  @@index([propertyId])
+  @@map("ambassador_assignments")
+}
